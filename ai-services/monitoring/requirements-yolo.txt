@@ -1,0 +1,2 @@
+# YOLO runtime. Note: Ultralytics is AGPL-3.0.
+ultralytics==8.4.237

@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: healthvision-api
+  config:
+    # Loads the root .env for local runs. Real environment variables take precedence.
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:.env[.properties]"
+  jackson:
+    deserialization:
+      # Optional flags may be omitted; validation annotations still guard required numbers.
+      fail-on-null-for-primitives: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:healthvision}
+    username: ${POSTGRES_USER:healthvision}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # the schema is owned by Flyway
+  mongodb:
+    host: ${MONGO_HOST:localhost}
+    port: ${MONGO_PORT:27018}
+    database: ${MONGO_DB:healthvision}
+    username: ${MONGO_USERNAME:healthvision}
+    password: ${MONGO_PASSWORD}
+    authentication-database: ${MONGO_AUTH_DB:admin}
+    representation:
+      uuid: standard
+
+healthvision:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    # Set to true when served over HTTPS.
+    secure-cookie: ${SECURE_COOKIE:false}
+  services:
+    assistant-url: ${ASSISTANT_URL:http://127.0.0.1:8001}
+    monitoring-url: ${MONITORING_URL:http://127.0.0.1:8002}
+    token: ${SERVICE_TOKEN:}
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+server:
+  # Loopback only. Put a TLS reverse proxy in front before exposing this.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,mongo
